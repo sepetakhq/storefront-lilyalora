@@ -2,10 +2,11 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 
 import ProductCard from '../components/ProductCard.jsx';
+import { RentalsSection } from '../components/Rentals.jsx';
 import { Img, SIZES } from '../ui/Img.jsx';
 import { CountdownCells } from '../ui/Countdown.jsx';
 import { ErrorState, ProductGridSkeleton, Skeleton } from '../ui/states.jsx';
-import { useHome } from '@sepetakhq/storefront-kit/hooks/queries';
+import { useHome, useRentals } from '@sepetakhq/storefront-kit/hooks/queries';
 import { qk } from '@sepetakhq/storefront-kit/api/queryKeys';
 import { useConfig } from '@sepetakhq/storefront-kit/config/ConfigProvider';
 import { campaignHeadline, heroCta, sectionText } from '../lib/copy.js';
@@ -19,6 +20,7 @@ const BANNER_BG = { pink: '#FDF0F4', butter: '#F5E6AE' };
 
 export default function HomeRoute() {
   const { data, isPending, isError, error, refetch } = useHome();
+  const rentals = useRentals();
 
   if (isPending) return <HomeSkeleton />;
   if (isError) return <ErrorState error={error} onRetry={refetch} title="Beranda gagal dimuat" />;
@@ -27,13 +29,22 @@ export default function HomeRoute() {
 
   // Sections are dropped server-side when they resolve to nothing — a hidden
   // block, a campaign that ended, a grid whose products all sold out. The page
-  // has to read correctly with any subset, including none.
-  if (sections.length === 0) return <EmptyHome />;
+  // has to read correctly with any subset, including none. A shop that only
+  // rents is not an empty one.
+  if (sections.length === 0 && !rentals.data?.items?.length) return <EmptyHome />;
+
+  // What the shop rents sits after the products, ahead of the closing story.
+  let at = sections.findIndex((sec) => sec.type === 'story');
+  if (at < 0) at = sections.length;
 
   return (
     <main aria-label="Beranda" style={{ flex: 1 }}>
-      {sections.map((sec, i) => (
+      {sections.slice(0, at).map((sec, i) => (
         <Section key={sec.id} sec={sec} first={i === 0} />
+      ))}
+      <RentalsSection />
+      {sections.slice(at).map((sec) => (
+        <Section key={sec.id} sec={sec} first={false} />
       ))}
     </main>
   );

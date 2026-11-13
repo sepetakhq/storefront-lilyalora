@@ -1,0 +1,114 @@
+import { useEffect, useRef } from 'react';
+
+import { Img, SIZES } from '../ui/Img.jsx';
+import { useConfig } from '@sepetakhq/storefront-kit/config/ConfigProvider';
+import { useRentals } from '@sepetakhq/storefront-kit/hooks/queries';
+import { rentalLine } from '@sepetakhq/storefront-kit/shared/format';
+import { sectionText } from '../lib/copy.js';
+
+/** The home anchor the menu link jumps to. */
+export const RENTALS_ID = 'disewakan';
+
+/**
+ * What the shop rents out. Not product cards: nothing here goes in the cart.
+ * Each button leaves for the booking page on the order app's host, so it is a
+ * plain link. No items (bookings off, nothing to rent, an older API) means no
+ * section at all.
+ */
+export function RentalsSection() {
+  const { brand } = useConfig();
+  const { data } = useRentals();
+  const ref = useRef(null);
+  const items = data?.items ?? [];
+  const hasItems = items.length > 0;
+
+  // A cold load of /#disewakan arrives before this section exists, so the
+  // browser's own jump finds nothing. Router navigations are ScrollRestoration's.
+  useEffect(() => {
+    if (hasItems && window.location.hash === `#${RENTALS_ID}`) ref.current?.scrollIntoView?.();
+  }, [hasItems]);
+
+  if (!hasItems) return null;
+
+  const button = sectionText(brand.sections, 'rental_button');
+
+  return (
+    <section
+      id={RENTALS_ID}
+      ref={ref}
+      style={{ maxWidth: 1200, margin: '0 auto', padding: '48px 20px', scrollMarginTop: 80 }}
+    >
+      <h2
+        style={{
+          fontFamily: "'Cormorant Garamond',serif",
+          fontSize: 34,
+          fontWeight: 600,
+          margin: '0 0 20px',
+        }}
+      >
+        {sectionText(brand.sections, 'rentals_title')}
+      </h2>
+      <div className="product-grid">
+        {items.map((item) => (
+          <article
+            key={item.book_url}
+            style={{
+              background: '#fff',
+              border: '1px solid #F0E4CF',
+              borderRadius: 18,
+              overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <Img
+              src={item.image}
+              srcSet={item.image_srcset}
+              sizes={SIZES.card}
+              alt={item.name}
+              ratio="4/5"
+              width={item.image_width}
+              height={item.image_height}
+            />
+            <div style={{ padding: '14px 16px 16px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+              <div style={{ fontWeight: 700, fontSize: 15.5 }}>{item.name}</div>
+              {rentalLine(item) ? (
+                <div style={{ fontSize: 14, color: '#8A7D70', margin: '4px 0 0' }}>{rentalLine(item)}</div>
+              ) : null}
+              {/* Pinned to the card's foot so a row's buttons line up. */}
+              <div style={{ marginTop: 'auto', paddingTop: 14 }}>
+                <a
+                  className="hv-primary"
+                  href={item.book_url}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                    minHeight: 44,
+                    background: '#D26E8E',
+                    color: '#fff',
+                    borderRadius: 999,
+                    padding: '10px 14px',
+                    fontWeight: 700,
+                    fontSize: 14,
+                  }}
+                >
+                  {button}
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** The menu's way to the section, labelled like it; only while it has items. */
+export function useRentalsLink() {
+  const { brand } = useConfig();
+  const { data } = useRentals();
+  if (!data?.items?.length) return null;
+  return { to: { pathname: '/', hash: RENTALS_ID }, label: sectionText(brand.sections, 'rentals_title') };
+}

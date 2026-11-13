@@ -14,8 +14,10 @@ vi.mock('@sepetakhq/storefront-kit/config/ConfigProvider', () => ({
 }));
 
 const home = { data: { sections: [] }, isPending: false, isError: false };
+const rentals = { data: { book_url: '', items: [] } };
 vi.mock('@sepetakhq/storefront-kit/hooks/queries', () => ({
   useHome: () => home,
+  useRentals: () => rentals,
 }));
 
 const HomeRoute = (await import('./HomeRoute.jsx')).default;
@@ -28,6 +30,7 @@ function img(alt) {
 
 function setup({ brand = {}, hero = HERO } = {}) {
   config.brand = { heroImages: [], heroStats: [], ...brand };
+  rentals.data = { book_url: '', items: [] };
   home.data = { sections: [{ id: 'h', type: 'hero', hero }] };
   return render(
     <MemoryRouter>
@@ -147,5 +150,46 @@ describe('Hero', () => {
 
     expect(container.querySelectorAll('img').length).toBe(0);
     expect(container.querySelector('h1')).toBeNull();
+  });
+});
+
+describe('Disewakan on home', () => {
+  const KAMERA = { name: 'Kamera', image: '', from_price: 350000, from_label: '12 jam', book_url: 'https://order.test/sewa/kamera' };
+
+  function renderHome(sections, items) {
+    config.brand = { heroImages: [], heroStats: [], sections: {} };
+    home.data = { sections };
+    rentals.data = { book_url: 'https://order.test/sewa', items };
+    return render(
+      <MemoryRouter>
+        <HomeRoute />
+      </MemoryRouter>,
+    );
+  }
+
+  it('sits after the products and before the closing story', () => {
+    const { container } = renderHome(
+      [
+        { id: 'g', type: 'grid', grid: { title: 'Terlaris', products: [] } },
+        { id: 's', type: 'story', story: { title: 'Cerita', text: 'Teks' } },
+      ],
+      [KAMERA],
+    );
+
+    const headings = [...container.querySelectorAll('h2')].map((h) => h.textContent);
+    expect(headings).toEqual(['Terlaris', 'Disewakan', 'Cerita']);
+  });
+
+  it('is not an empty home when the shop only rents', () => {
+    renderHome([], [KAMERA]);
+
+    expect(screen.getByRole('heading', { name: 'Disewakan' })).toBeTruthy();
+    expect(screen.queryByText('Koleksi sedang disiapkan')).toBeNull();
+  });
+
+  it('leaves the empty home alone with nothing to rent', () => {
+    renderHome([], []);
+
+    expect(screen.getByText('Koleksi sedang disiapkan')).toBeTruthy();
   });
 });

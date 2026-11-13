@@ -3,12 +3,14 @@ import { Link, NavLink } from 'react-router-dom';
 import { useConfig } from '@sepetakhq/storefront-kit/config/ConfigProvider';
 import { useCart } from '@sepetakhq/storefront-kit/cart/CartProvider';
 import { BrandMark } from './BrandMark.jsx';
+import { useRentalsLink } from './Rentals.jsx';
 
 const bar = { width: 16, height: 2, background: '#43382E', borderRadius: 2 };
 
 export default function Header({ isMobile, menuOpen, onToggleMenu, onNavigate }) {
   const { brand } = useConfig();
   const { count } = useCart();
+  const rentals = useRentalsLink();
 
   const navStyle = ({ isActive }) => ({
     color: isActive ? '#D26E8E' : '#43382E',
@@ -68,6 +70,24 @@ export default function Header({ isMobile, menuOpen, onToggleMenu, onNavigate })
                 {n.label}
               </NavLink>
             ))}
+            {rentals ? (
+              // The label is the section's heading, up to 80 characters: one
+              // line here, cut short, so a long heading can't wrap the bar.
+              <Link
+                to={rentals.to}
+                title={rentals.label}
+                className="hv-pink"
+                style={{
+                  ...navStyle({ isActive: false }),
+                  maxWidth: 180,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {rentals.label}
+              </Link>
+            ) : null}
           </nav>
         )}
 
@@ -159,12 +179,21 @@ export default function Header({ isMobile, menuOpen, onToggleMenu, onNavigate })
                 fontWeight: 600,
                 fontSize: 15,
                 color: isActive ? '#D26E8E' : '#43382E',
-                borderBottom: i < brand.nav.length - 1 ? '1px solid #FAF3E4' : 'none',
+                borderBottom: i < brand.nav.length - 1 || rentals ? '1px solid #FAF3E4' : 'none',
               })}
             >
               {n.label}
             </NavLink>
           ))}
+          {rentals ? (
+            <Link
+              to={rentals.to}
+              onClick={onNavigate}
+              style={{ textAlign: 'left', padding: '10px 4px', fontWeight: 600, fontSize: 15, color: '#43382E' }}
+            >
+              {rentals.label}
+            </Link>
+          ) : null}
         </nav>
       )}
     </header>

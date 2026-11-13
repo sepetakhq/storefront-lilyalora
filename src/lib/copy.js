@@ -23,6 +23,8 @@ export const DEFAULT_LABELS = {
   footer_contact_heading: 'Hubungi kami',
   footer_payment_heading: 'Pembayaran',
   origin_prefix: 'dikirim dari',
+  rentals_title: 'Disewakan',
+  rental_button: 'Pilih tanggal sewa',
 };
 
 const trimmed = (v) => String(v ?? '').trim();
