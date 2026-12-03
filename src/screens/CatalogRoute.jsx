@@ -31,7 +31,7 @@ export default function CatalogRoute() {
 
   const categories = useCategories();
   const products = useProducts({ cat, sort });
-  // A rent-only shop has no products: point at what it does have.
+  // A rent-only shop has no products: its rentals are what the bare catalogue offers.
   const rentals = useRentalsLink();
 
   const setParam = (key, value, { replace = false } = {}) => {
@@ -120,19 +120,16 @@ export default function CatalogRoute() {
               : 'Kategori ini masih kosong. Lihat koleksi lainnya.'
           }
           action={
-            cat === ALL && !rentals ? null : (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
-                {cat === ALL ? null : (
-                  <button type="button" onClick={() => setParam('cat', ALL)} style={ghostButton}>
-                    Lihat semua produk
-                  </button>
-                )}
-                {rentals && (
-                  <Link to={rentals.to} style={{ ...ghostButton, display: 'inline-block' }}>
-                    {rentals.label}
-                  </Link>
-                )}
-              </div>
+            cat === ALL ? (
+              rentals && (
+                <Link to={rentals.to} className="hv-dark" style={darkButton}>
+                  {rentals.label}
+                </Link>
+              )
+            ) : (
+              <button type="button" onClick={() => setParam('cat', ALL)} style={ghostButton}>
+                Lihat semua produk
+              </button>
             )
           }
         />
@@ -193,6 +190,16 @@ function Pill({ label, active, onClick }) {
     </button>
   );
 }
+
+const darkButton = {
+  display: 'inline-block',
+  background: '#43382E',
+  color: '#FFFDF7',
+  borderRadius: 999,
+  padding: '13px 28px',
+  fontWeight: 700,
+  fontSize: 14.5,
+};
 
 const ghostButton = {
   border: '1px solid #F0E4CF',

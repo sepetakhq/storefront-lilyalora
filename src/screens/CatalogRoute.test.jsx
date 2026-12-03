@@ -33,11 +33,13 @@ const CAMERA = { name: 'Kamera', book_url: 'https://pesan.test/toko/sewa?p=kamer
 const rentalLink = (c) => c.querySelector('a[href="/#disewakan"]');
 
 describe('CatalogRoute, a shop with things to rent', () => {
-  it("points an empty catalogue at the rentals, in the shop's words", () => {
+  it("points the bare empty catalogue at the rentals, in the shop's words", () => {
     rentals.data = { book_url: 'https://pesan.test/toko/sewa', items: [CAMERA] };
     config.brand.sections = { rentals_title: 'Sewa kamera' };
     open('/katalog');
     expect(screen.getByRole('link', { name: 'Sewa kamera' }).getAttribute('href')).toBe('/#disewakan');
+    // The only action: "see all" would point back at this same empty page.
+    expect(screen.getByRole('link', { name: 'Sewa kamera' }).parentElement.children).toHaveLength(1);
   });
 
   it('adds nothing when there is nothing to rent', () => {
@@ -46,10 +48,19 @@ describe('CatalogRoute, a shop with things to rent', () => {
     expect(rentalLink(container)).toBeNull();
   });
 
-  it('keeps the way back to all products in an empty category', () => {
+  it('leaves an empty category as it was', () => {
     rentals.data = { book_url: 'https://pesan.test/toko/sewa', items: [CAMERA] };
     const { container } = open('/katalog?cat=gaun');
     expect(screen.getByRole('button', { name: 'Lihat semua produk' })).toBeTruthy();
-    expect(rentalLink(container).textContent).toBe('Disewakan');
+    expect(rentalLink(container)).toBeNull();
+  });
+
+  it("is a dark button in its own colour, with the template's default label", () => {
+    rentals.data = { book_url: 'https://pesan.test/toko/sewa', items: [CAMERA] };
+    const { container } = open('/katalog');
+    const link = rentalLink(container);
+    expect(link.textContent).toBe('Disewakan');
+    expect(link.className).toBe('hv-dark');
+    expect(link.style.color).not.toBe('');
   });
 });
