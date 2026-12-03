@@ -1,6 +1,7 @@
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 import ProductCard from '../components/ProductCard.jsx';
+import { useRentalsLink } from '../components/Rentals.jsx';
 import { EmptyState, ErrorState, InlineError, ProductGridSkeleton } from '../ui/states.jsx';
 import { useCategories, useProducts } from '@sepetakhq/storefront-kit/hooks/queries';
 import { useConfig } from '@sepetakhq/storefront-kit/config/ConfigProvider';
@@ -30,6 +31,8 @@ export default function CatalogRoute() {
 
   const categories = useCategories();
   const products = useProducts({ cat, sort });
+  // A rent-only shop has no products: point at what it does have.
+  const rentals = useRentalsLink();
 
   const setParam = (key, value, { replace = false } = {}) => {
     const next = new URLSearchParams(params);
@@ -117,10 +120,19 @@ export default function CatalogRoute() {
               : 'Kategori ini masih kosong. Lihat koleksi lainnya.'
           }
           action={
-            cat === ALL ? null : (
-              <button type="button" onClick={() => setParam('cat', ALL)} style={ghostButton}>
-                Lihat semua produk
-              </button>
+            cat === ALL && !rentals ? null : (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
+                {cat === ALL ? null : (
+                  <button type="button" onClick={() => setParam('cat', ALL)} style={ghostButton}>
+                    Lihat semua produk
+                  </button>
+                )}
+                {rentals && (
+                  <Link to={rentals.to} style={{ ...ghostButton, display: 'inline-block' }}>
+                    {rentals.label}
+                  </Link>
+                )}
+              </div>
             )
           }
         />
