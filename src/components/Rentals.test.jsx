@@ -29,12 +29,12 @@ const KAMERA = {
   image_height: 1000,
   from_price: 350000,
   from_label: '12 jam',
-  book_url: 'https://order.test/sewa/kamera',
+  book_url: '/sewa?p=kamera',
 };
 
 function setup({ items = [], sections = {}, isMobile = false, menuOpen = false } = {}) {
   config.brand = { sections, nav: [{ path: '/', label: 'Beranda' }, { path: '/katalog', label: 'Katalog' }] };
-  rentals.data = { book_url: 'https://order.test/sewa', items };
+  rentals.data = { book_url: '/sewa', items };
   return render(
     <MemoryRouter>
       <Header isMobile={isMobile} menuOpen={menuOpen} onToggleMenu={() => {}} onNavigate={() => {}} />
@@ -54,7 +54,7 @@ describe('Disewakan', () => {
   });
 
   it('draws a card per item with the price line and a booking link', () => {
-    const { container } = setup({ items: [KAMERA, { ...KAMERA, name: 'PS5', book_url: 'https://order.test/sewa/ps5' }] });
+    const { container } = setup({ items: [KAMERA, { ...KAMERA, name: 'PS5', book_url: '/sewa?p=ps5' }] });
 
     const section = container.querySelector('#disewakan');
     expect(section.querySelector('h2').textContent).toBe('Disewakan');
@@ -69,8 +69,8 @@ describe('Disewakan', () => {
 
     const buttons = screen.getAllByRole('link', { name: 'Pilih tanggal sewa' });
     expect(buttons.map((a) => a.getAttribute('href'))).toEqual([
-      'https://order.test/sewa/kamera',
-      'https://order.test/sewa/ps5',
+      '/sewa?p=kamera',
+      '/sewa?p=ps5',
     ]);
   });
 
@@ -89,13 +89,13 @@ describe('Disewakan', () => {
 
     expect(container.querySelector('#disewakan h2').textContent).toBe('Sewa Alat');
     expect(screen.getByRole('link', { name: 'Cek tanggal' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Sewa Alat' }).getAttribute('href')).toBe('/#disewakan');
+    expect(screen.getByRole('link', { name: 'Sewa Alat' }).getAttribute('href')).toBe('/sewa');
   });
 
-  it('links the desktop menu to the section on home', () => {
+  it('links the desktop menu to the booking page', () => {
     setup({ items: [KAMERA] });
 
-    expect(screen.getByRole('link', { name: 'Disewakan' }).getAttribute('href')).toBe('/#disewakan');
+    expect(screen.getByRole('link', { name: 'Disewakan' }).getAttribute('href')).toBe('/sewa');
   });
 
   // The heading can be 80 characters; in the desktop bar it stays one line.
@@ -103,7 +103,7 @@ describe('Disewakan', () => {
     const long = 'Koleksi Busana Pesta dan Kebaya yang Bisa Anda Sewa untuk Acara Spesial';
     const { container } = setup({ items: [KAMERA], sections: { rentals_title: long } });
 
-    const link = container.querySelector('header nav a[href="/#disewakan"]');
+    const link = container.querySelector('header nav a[href="/sewa"]');
     expect(link.textContent).toBe(long);
     expect(link.getAttribute('title')).toBe(long);
     expect(link.style.whiteSpace).toBe('nowrap');
@@ -111,9 +111,15 @@ describe('Disewakan', () => {
     expect(link.style.maxWidth).toBe('180px');
   });
 
-  it('links the phone menu to the section on home', () => {
+  it('links the phone menu to the booking page', () => {
     setup({ items: [KAMERA], isMobile: true, menuOpen: true });
 
-    expect(screen.getByRole('link', { name: 'Disewakan' }).getAttribute('href')).toBe('/#disewakan');
+    expect(screen.getByRole('link', { name: 'Disewakan' }).getAttribute('href')).toBe('/sewa');
+  });
+
+  // An API from before /sewa sent the order app's address: leave the site.
+  it('opens an absolute booking address as a plain link', () => {
+    setup({ items: [{ ...KAMERA, book_url: 'https://order.test/toko/sewa?p=kamera' }] });
+    expect(screen.getByRole('link', { name: 'Pilih tanggal sewa' }).getAttribute('href')).toBe('https://order.test/toko/sewa?p=kamera');
   });
 });

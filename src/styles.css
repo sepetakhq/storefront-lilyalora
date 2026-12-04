@@ -1,3 +1,18 @@
+/* The kit's booking screen on /sewa paints with these. Its button is the
+   link pink: the button pink under white text is 3.3:1. */
+:root {
+  --sp-accent: #B4557A;
+  --sp-on-accent: #FFFFFF;
+  --sp-ink: #43382E;
+  --sp-muted: #6E5B45;
+  --sp-line: #F0E4CF;
+  --sp-paper: #FFFFFF;
+  --sp-soft: #FBF3E4;
+  --sp-danger: #C0392B;
+  --sp-radius: 12px;
+  --sp-z: 20;
+}
+
 html, body {
   margin: 0;
   padding: 0;
