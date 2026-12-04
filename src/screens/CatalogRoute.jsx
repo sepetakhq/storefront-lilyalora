@@ -116,7 +116,9 @@ export default function CatalogRoute() {
           title="Belum ada produk di sini"
           body={
             cat === ALL
-              ? 'Katalognya sedang disiapkan. Coba lagi sebentar lagi.'
+              ? rentals
+                ? null
+                : 'Katalognya sedang disiapkan. Coba lagi sebentar lagi.'
               : 'Kategori ini masih kosong. Lihat koleksi lainnya.'
           }
           action={
