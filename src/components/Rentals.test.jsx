@@ -32,11 +32,11 @@ const KAMERA = {
   book_url: '/sewa?p=kamera',
 };
 
-function setup({ items = [], sections = {}, isMobile = false, menuOpen = false } = {}) {
+function setup({ items = [], sections = {}, isMobile = false, menuOpen = false, at = '/' } = {}) {
   config.brand = { sections, nav: [{ path: '/', label: 'Beranda' }, { path: '/katalog', label: 'Katalog' }] };
   rentals.data = { book_url: '/sewa', items };
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[at]}>
       <Header isMobile={isMobile} menuOpen={menuOpen} onToggleMenu={() => {}} onNavigate={() => {}} />
       <RentalsSection />
     </MemoryRouter>,
@@ -115,6 +115,18 @@ describe('Disewakan', () => {
     setup({ items: [KAMERA], isMobile: true, menuOpen: true });
 
     expect(screen.getByRole('link', { name: 'Disewakan' }).getAttribute('href')).toBe('/sewa');
+  });
+
+  it('marks itself as the current page on /sewa, on desktop and in the phone menu', () => {
+    setup({ items: [KAMERA], at: '/sewa' });
+    let link = screen.getByRole('link', { name: 'Disewakan' });
+    expect(link.getAttribute('aria-current')).toBe('page');
+    expect(link.style.color).toBe('rgb(210, 110, 142)');
+    cleanup();
+    setup({ items: [KAMERA], isMobile: true, menuOpen: true, at: '/sewa' });
+    link = screen.getByRole('link', { name: 'Disewakan' });
+    expect(link.getAttribute('aria-current')).toBe('page');
+    expect(link.style.color).toBe('rgb(210, 110, 142)');
   });
 
   // An API from before /sewa sent the order app's address: leave the site.

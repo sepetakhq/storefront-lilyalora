@@ -73,20 +73,20 @@ export default function Header({ isMobile, menuOpen, onToggleMenu, onNavigate })
             {rentals ? (
               // The label is the section's heading, up to 80 characters: one
               // line here, cut short, so a long heading can't wrap the bar.
-              <Link
+              <NavLink
                 to={rentals.to}
                 title={rentals.label}
                 className="hv-pink"
-                style={{
-                  ...navStyle({ isActive: false }),
+                style={({ isActive }) => ({
+                  ...navStyle({ isActive }),
                   maxWidth: 180,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
-                }}
+                })}
               >
                 {rentals.label}
-              </Link>
+              </NavLink>
             ) : null}
           </nav>
         )}
@@ -186,13 +186,13 @@ export default function Header({ isMobile, menuOpen, onToggleMenu, onNavigate })
             </NavLink>
           ))}
           {rentals ? (
-            <Link
+            <NavLink
               to={rentals.to}
               onClick={onNavigate}
-              style={{ textAlign: 'left', padding: '10px 4px', fontWeight: 600, fontSize: 15, color: '#43382E' }}
+              style={({ isActive }) => ({ textAlign: 'left', padding: '10px 4px', fontWeight: 600, fontSize: 15, color: isActive ? '#D26E8E' : '#43382E' })}
             >
               {rentals.label}
-            </Link>
+            </NavLink>
           ) : null}
         </nav>
       )}
