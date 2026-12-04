@@ -20,8 +20,8 @@ export default function SewaRoute() {
 
   return (
     <main aria-label={title} style={{ flex: 1, maxWidth: 640, margin: '0 auto', padding: '36px 20px 60px', width: '100%' }}>
-      <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 44, fontWeight: 600, margin: '0 0 22px', overflowWrap: 'anywhere' }}>{title}</h1>
-      <Suspense fallback={<Skeleton height={360} radius={22} />}>
+      <h1 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: 44, fontWeight: 600, maxWidth: 560, margin: '0 auto 22px', overflowWrap: 'anywhere' }}>{title}</h1>
+      <Suspense fallback={<Skeleton height={360} radius={22} style={{ maxWidth: 560, margin: '0 auto' }} />}>
         <RentalBooking key={search} shop={tenant.slug} product={sp.get('p')} outlet={sp.get('o')} />
       </Suspense>
     </main>
