@@ -25,6 +25,7 @@ export const DEFAULT_LABELS = {
   origin_prefix: 'dikirim dari',
   rentals_title: 'Disewakan',
   rental_button: 'Pilih tanggal sewa',
+  rentals_see_all: 'Lihat semua →',
 };
 
 const trimmed = (v) => String(v ?? '').trim();

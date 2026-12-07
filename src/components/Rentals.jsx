@@ -22,6 +22,8 @@ export function RentalsSection() {
   const ref = useRef(null);
   const items = data?.items ?? [];
   const hasItems = items.length > 0;
+  // The cards are a few of them; the booking page lists the rest.
+  const more = typeof data?.total === 'number' && data.total > items.length;
 
   // A cold load of /#disewakan arrives before this section exists, so the
   // browser's own jump finds nothing. Router navigations are ScrollRestoration's.
@@ -39,16 +41,33 @@ export function RentalsSection() {
       ref={ref}
       style={{ maxWidth: 1200, margin: '0 auto', padding: '48px 20px', scrollMarginTop: 80 }}
     >
-      <h2
+      {/* The home's section head: the title left, "see all" right. */}
+      <div
         style={{
-          fontFamily: "'Cormorant Garamond',serif",
-          fontSize: 34,
-          fontWeight: 600,
-          margin: '0 0 20px',
+          display: 'flex',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          gap: 16,
+          flexWrap: 'wrap',
+          marginBottom: 20,
         }}
       >
-        {sectionText(brand.sections, 'rentals_title')}
-      </h2>
+        <h2
+          style={{
+            fontFamily: "'Cormorant Garamond',serif",
+            fontSize: 34,
+            fontWeight: 600,
+            margin: 0,
+          }}
+        >
+          {sectionText(brand.sections, 'rentals_title')}
+        </h2>
+        {more && (
+          <BookLink href={data.book_url} className="hv-pink" style={{ fontWeight: 700, color: '#B4557A', fontSize: 14.5 }}>
+            {sectionText(brand.sections, 'rentals_see_all')}
+          </BookLink>
+        )}
+      </div>
       <div className="product-grid">
         {items.map((item) => (
           <article
